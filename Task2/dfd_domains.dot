@@ -1,0 +1,296 @@
+digraph DFD_Future20 {
+    graph [
+        rankdir=TB,
+        fontname="Segoe UI",
+        fontsize=11,
+        bgcolor="#FFFFFF",
+        pad="0.45",
+        nodesep="0.48",
+        ranksep="0.72",
+        splines=true,
+        compound=true,
+        newrank=true,
+        labelloc="t",
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+            <TR><TD><FONT POINT-SIZE="20" COLOR="#0F172A"><B>Data Flow Diagram (DFD) — Домены и потоки данных «Будущего 2.0»</B></FONT></TD></TR>
+            <TR><TD><FONT POINT-SIZE="12" COLOR="#475569">Независимые домены без монолитного DWH • Явное разделение операционных, медицинских и аналитических потоков</FONT></TD></TR>
+        </TABLE>>
+    ];
+
+    node [
+        fontname="Segoe UI",
+        fontsize=10,
+        margin="0.14,0.09",
+        penwidth=1.4
+    ];
+
+    edge [
+        fontname="Segoe UI",
+        fontsize=9,
+        color="#475569",
+        fontcolor="#1E293B",
+        arrowsize=0.8,
+        penwidth=1.35
+    ];
+
+    // ==================== ВНЕШНИЕ СУЩНОСТИ (Прямоугольники) ====================
+    subgraph cluster_entities {
+        label=<<B>Внешние сущности (External Entities)</B>>;
+        style="rounded,dashed,filled";
+        fillcolor="#F8FAFC";
+        color="#94A3B8";
+        fontcolor="#334155";
+        margin=12;
+
+        e_doctors [
+            shape=box, style="filled", fillcolor="#1E293B", color="#0F172A", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Врачи и операторы</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#CBD5E1">[Внешняя сущность]</FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        e_clients [
+            shape=box, style="filled", fillcolor="#1E293B", color="#0F172A", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Пациенты / Клиенты</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#CBD5E1">[Внешняя сущность]</FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        e_partners [
+            shape=box, style="filled", fillcolor="#475569", color="#334155", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Будущие партнёры</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#E2E8F0">Фармацевтика и электроника</FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        e_head_office [
+            shape=box, style="filled", fillcolor="#1E293B", color="#0F172A", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Головной офис и домены</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#CBD5E1">Бизнес-пользователи и аналитики</FONT></TD></TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ДОМЕН 1: КЛИНИКИ ====================
+    subgraph cluster_d_clinics {
+        label=<<FONT COLOR="#0F766E"><B>Домен «Клиники» (152-ФЗ / врачебная тайна)</B></FONT>>;
+        style="rounded,filled";
+        fillcolor="#F0FDFA";
+        color="#0D9488";
+        penwidth=1.6;
+        margin=12;
+
+        p_clinics [
+            shape=box, style="rounded,filled", fillcolor="#0F766E", color="#115E59", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>1.0 Медицинские и операционные процессы</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#CCFBF1">Приёмы, медкарты, снимки, кадры, склад</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>[С1] Диагностика • Обезличивание для ИИ</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        ds_clinics [
+            shape=plain,
+            label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#0D9488" BGCOLOR="#FFFFFF">
+                <TR>
+                    <TD BGCOLOR="#CCFBF1"><FONT COLOR="#0F766E"><B>D1</B></FONT></TD>
+                    <TD ALIGN="LEFT"><B>Хранилище клиник</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Медкарты, анализы, снимки (S3), кадры, склад</FONT><BR/><FONT POINT-SIZE="8" COLOR="#DC2626"><B>Медкарты строго внутри контура!</B></FONT></TD>
+                </TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ДОМЕН 2: ИИ-СЕРВИСЫ ====================
+    subgraph cluster_d_ai {
+        label=<<FONT COLOR="#6D28D9"><B>Домен «ИИ-диагностика» (ML-контур)</B></FONT>>;
+        style="rounded,filled";
+        fillcolor="#F5F3FF";
+        color="#7C3AED";
+        penwidth=1.6;
+        margin=12;
+
+        p_ai [
+            shape=box, style="rounded,filled", fillcolor="#6D28D9", color="#5B21B6", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>3.0 ИИ-анализ снимков и исследований</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#EDE9FE">ML-модели на Python (без ФИО пациентов)</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>[С1] Помощь врачу в диагнозе</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        ds_ai [
+            shape=plain,
+            label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#7C3AED" BGCOLOR="#FFFFFF">
+                <TR>
+                    <TD BGCOLOR="#EDE9FE"><FONT COLOR="#6D28D9"><B>D3</B></FONT></TD>
+                    <TD ALIGN="LEFT"><B>ML-хранилище</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Обезличенные датасеты и модели</FONT></TD>
+                </TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ДОМЕН 3: ФИНТЕХ ====================
+    subgraph cluster_d_fintech {
+        label=<<FONT COLOR="#1D4ED8"><B>Домен «Финтех / Банк» (ЦБ / PCI DSS)</B></FONT>>;
+        style="rounded,filled";
+        fillcolor="#EFF6FF";
+        color="#2563EB";
+        penwidth=1.6;
+        margin=12;
+
+        p_fintech [
+            shape=box, style="rounded,filled", fillcolor="#1D4ED8", color="#1E3A8A", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>2.0 Банковские и платёжные процессы</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#DBEAFE">Счета, платежи, кредиты на лечение, биллинг</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>[С2] Запуск новых финтех-сервисов без DWH</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        ds_fintech [
+            shape=plain,
+            label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#2563EB" BGCOLOR="#FFFFFF">
+                <TR>
+                    <TD BGCOLOR="#DBEAFE"><FONT COLOR="#1D4ED8"><B>D2</B></FONT></TD>
+                    <TD ALIGN="LEFT"><B>Хранилище финтеха</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">Счета, кредиты, транзакции, фин. история</FONT></TD>
+                </TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ДОМЕН 4: ПАРТНЁРСКАЯ ЭКОСИСТЕМА ====================
+    subgraph cluster_d_partners {
+        label=<<FONT COLOR="#B45309"><B>Подключаемые домены партнёров (Экосистема)</B></FONT>>;
+        style="rounded,dashed,filled";
+        fillcolor="#FFFBEB";
+        color="#D97706";
+        penwidth=1.6;
+        margin=12;
+
+        p_partners [
+            shape=box, style="rounded,filled", fillcolor="#B45309", color="#92400E", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>6.0 Партнёрский шлюз и адаптеры</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FEF3C7">Фарма (заказы лекарств) • Электроника (телеметрия)</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>[С4] Подключение партнёров по контрактам</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ИНТЕГРАЦИОННЫЙ СЛОЙ (KAFKA) ====================
+    subgraph cluster_bus {
+        label=<<FONT COLOR="#0369A1"><B>Слой событийного обмена (Data Contracts)</B></FONT>>;
+        style="rounded,filled";
+        fillcolor="#F0F9FF";
+        color="#0284C7";
+        penwidth=1.6;
+        margin=12;
+
+        p_bus [
+            shape=box, style="rounded,filled", fillcolor="#0284C7", color="#0369A1", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>4.0 Маршрутизация бизнес-событий (Apache Kafka + Schema Registry)</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#E0F2FE">Единая проверка схем и слабая связность доменов (замена ESB Apache Camel)</FONT></TD></TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ДОМЕН 5: АНАЛИТИКА И ВИТРИНА ДАННЫХ ====================
+    subgraph cluster_d_analytics {
+        label=<<FONT COLOR="#C2410C"><B>Домен «Аналитика и Витрина данных» (Data Mesh / Self-Service BI)</B></FONT>>;
+        style="rounded,filled";
+        fillcolor="#FFF7ED";
+        color="#EA580C";
+        penwidth=1.8;
+        margin=14;
+
+        p_etl [
+            shape=box, style="rounded,filled", fillcolor="#C2410C", color="#9A3412", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>5.0 Фильтр ИБ и сборка доменных витрин</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FFEDD5">Очистка, агрегация, проверка политик</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FEF08A"><B>✕ ЗАПРЕТ: медкарты, истории болезни, анализы</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        ds_marts [
+            shape=plain,
+            label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6" COLOR="#EA580C" BGCOLOR="#FFFFFF">
+                <TR>
+                    <TD BGCOLOR="#FFEDD5"><FONT COLOR="#C2410C"><B>D4</B></FONT></TD>
+                    <TD ALIGN="LEFT"><B>Аналитические витрины</B><BR/><FONT POINT-SIZE="8" COLOR="#475569">ClickHouse + Data Lake S3</FONT><BR/><FONT POINT-SIZE="8" COLOR="#0F766E">KPI, финансы, загрузка, партнёры</FONT></TD>
+                </TR>
+            </TABLE>>
+        ];
+
+        p_portal [
+            shape=box, style="rounded,filled", fillcolor="#0F766E", color="#115E59", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>5.1 Портал самообслуживания</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#CCFBF1">Конструктор отчётов + Data Catalog + RBAC</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>[С3] Отчёты по любым срезам за секунды</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== ЛЕГЕНДА ====================
+    legend [
+        shape=plain,
+        label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="4" CELLPADDING="4" COLOR="#CBD5E1" BGCOLOR="#F8FAFC">
+            <TR><TD COLSPAN="4" ALIGN="LEFT"><B>Сквозные бизнес-сценарии на диаграмме:</B></TD></TR>
+            <TR>
+                <TD ALIGN="LEFT"><FONT COLOR="#6D28D9"><B>[С1]</B></FONT> ИИ-анализ снимков для врача</TD>
+                <TD ALIGN="LEFT"><FONT COLOR="#1D4ED8"><B>[С2]</B></FONT> Финтех-сервисы без DWH</TD>
+                <TD ALIGN="LEFT"><FONT COLOR="#0F766E"><B>[С3]</B></FONT> Витрина и отчёты (БЕЗ медкарт)</TD>
+                <TD ALIGN="LEFT"><FONT COLOR="#B45309"><B>[С4]</B></FONT> Подключение фармы и электроники</TD>
+            </TR>
+        </TABLE>>
+    ];
+
+    // ==================== ВЫРАВНИВАНИЕ ====================
+    { rank=same; e_doctors; e_clients; e_partners; e_head_office; }
+    { rank=same; p_etl; ds_marts; p_portal; }
+
+    p_etl -> ds_marts [label="[С3] Проверенные\nвитрины", color="#EA580C", penwidth=1.6, weight=10];
+    ds_marts -> p_portal [label="[С3] Быстрые\nсрезы (RBAC)", color="#0F766E", penwidth=1.6, weight=10];
+
+    // Невидимые направляющие для чистоты уровней
+    ds_clinics -> p_bus [style=invis, weight=4];
+    ds_ai -> p_bus [style=invis, weight=4];
+    ds_fintech -> p_bus [style=invis, weight=4];
+    p_partners -> p_bus [style=invis, weight=4];
+    p_bus -> p_etl [style=invis, weight=5];
+    ds_marts -> legend [style=invis, weight=5];
+
+    // ==================== ПОТОКИ ДАННЫХ ====================
+    // 1. Внешние сущности <-> Домены
+    e_doctors -> p_clinics [label="[С1] Медкарты,\nснимки, назначения", dir=both, color="#0D9488"];
+    e_clients -> p_clinics [label="Запись на приём", color="#0D9488"];
+    e_clients -> p_fintech [label="[С2] Заявка на кредит,\nоплата, счета", dir=both, color="#2563EB", penwidth=1.5];
+    e_partners -> p_partners [label="[С4] Каталоги лекарств,\nтелеметрия приборов", dir=both, color="#D97706", penwidth=1.5];
+    p_portal -> e_head_office [label="[С3] Готовые и свои отчёты\nв рамках прав доступа", dir=both, color="#0F766E", penwidth=1.6];
+
+    // 2. Процессы <-> Хранилища доменов
+    p_clinics -> ds_clinics [label="Чтение / запись\nмедкарт и снимков", dir=both, color="#0D9488"];
+    p_ai -> ds_ai [label="Модели и датасеты", dir=both, color="#7C3AED"];
+    p_fintech -> ds_fintech [label="Счета, кредиты,\nтранзакции", dir=both, color="#2563EB"];
+
+    // 3. Междоменные операционные потоки
+    p_clinics -> p_ai [label="[С1] Обезличенные снимки\nи подсказки ИИ (mTLS)", dir=both, color="#7C3AED", penwidth=1.6];
+    p_clinics -> p_fintech [label="[С2] Счёт за лечение /\nстатус оплаты", dir=both, color="#2563EB"];
+    p_partners -> p_clinics [label="[С4] Заказы рецептов,\nстатус оборудования", dir=both, color="#D97706"];
+    p_partners -> p_fintech [label="[С4] Взаиморасчёты\nс партнёрами", dir=both, color="#D97706"];
+
+    // 4. Потоки в событийную шину (БЕЗ медкарт!)
+    p_clinics -> p_bus [label="[С3] Факты визитов,\nкадры, склад\n(БЕЗ медкарт!)", color="#0D9488", penwidth=1.5];
+    p_ai -> p_bus [label="[С3] Метрики работы ИИ\n(БЕЗ медданных)", color="#7C3AED"];
+    p_fintech -> p_bus [label="[С2, С3] Платежи, кредиты,\nвыручка, отчётность", color="#2563EB", penwidth=1.5];
+    p_partners -> p_bus [label="[С4] События продаж\nи сервиса приборов", color="#D97706"];
+
+    // 5. Шина -> Аналитика
+    p_bus -> p_etl [label="[С3] Поток не-медицинских\nбизнес-событий", color="#EA580C", penwidth=1.6];
+}
