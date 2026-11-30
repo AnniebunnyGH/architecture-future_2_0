@@ -1,0 +1,346 @@
+digraph C4_Container_Future20 {
+    graph [
+        rankdir=TB,
+        fontname="Segoe UI",
+        fontsize=12,
+        bgcolor="#FFFFFF",
+        pad="0.45",
+        nodesep="0.45",
+        ranksep="0.72",
+        splines=true,
+        compound=true,
+        newrank=true,
+        labelloc="t",
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2">
+            <TR><TD><FONT POINT-SIZE="20" COLOR="#0F172A"><B>Целевая архитектура «Будущее 2.0» (горизонт 1 год) — C4 Container Diagram</B></FONT></TD></TR>
+            <TR><TD><FONT POINT-SIZE="12" COLOR="#475569">Облачная доменная архитектура (Data Mesh + Event-Driven) с порталом самообслуживания и изоляцией медицинских и банковских данных</FONT></TD></TR>
+        </TABLE>>
+    ];
+
+    node [
+        fontname="Segoe UI",
+        fontsize=10,
+        shape=box,
+        style="rounded,filled",
+        margin="0.16,0.10",
+        penwidth=1.4
+    ];
+
+    edge [
+        fontname="Segoe UI",
+        fontsize=9,
+        color="#475569",
+        fontcolor="#1E293B",
+        arrowsize=0.8,
+        penwidth=1.3
+    ];
+
+    // ==================== 1. ПОЛЬЗОВАТЕЛИ И ВНЕШНИЕ СИСТЕМЫ (СВЕРХУ) ====================
+    subgraph cluster_users {
+        label=<<B>Пользователи и внешние партнёры</B>>;
+        style="rounded,dashed,filled";
+        fillcolor="#F8FAFC";
+        color="#94A3B8";
+        fontcolor="#334155";
+        margin=14;
+
+        u_doctors [
+            fillcolor="#08427B", color="#052E56", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Врачи и операторы клиник</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Person]</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Ведут приём, медкарты, снимки</FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        u_clients [
+            fillcolor="#08427B", color="#052E56", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Клиенты</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Person]</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Мед- и финтех-услуги</FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        ext_partners [
+            fillcolor="#475569", color="#334155", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Новые бизнес-партнёры</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#E2E8F0">[External Systems]</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="9" COLOR="#F1F5F9">Фармацевтика и электроника</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 3: Масштабирование</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+
+        u_business [
+            fillcolor="#08427B", color="#052E56", fontcolor="#FFFFFF",
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                <TR><TD><B>Сотрудники и аналитики</B></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Person: Головной офис и домены]</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Конструируют отчёты по правам</FONT></TD></TR>
+                <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 1: Быстрая отчётность</B></FONT></TD></TR>
+            </TABLE>>
+        ];
+    }
+
+    // ==================== 2. ОБЛАЧНАЯ ИНФРАСТРУКТУРА ====================
+    subgraph cluster_cloud {
+        label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0">
+            <TR><TD><FONT POINT-SIZE="12" COLOR="#0F172A"><B>Облачная инфраструктура «Будущее 2.0» (Multi-AZ, изолированные VPC, бэкапы)</B></FONT>   <FONT POINT-SIZE="10" COLOR="#B45309"><B>★ Сценарий 4: Надёжность и ИБ</B></FONT></TD></TR>
+        </TABLE>>;
+        style="rounded,filled";
+        fillcolor="#F8FAFC";
+        color="#2563EB";
+        penwidth=2.0;
+        margin=16;
+
+        // --- Уровень входа и безопасности ---
+        subgraph cluster_edge {
+            label=<<FONT COLOR="#1E3A8A"><B>Шлюз, интеграция партнёров и сквозная безопасность</B></FONT>>;
+            style="rounded,dashed,filled";
+            fillcolor="#EFF6FF";
+            color="#60A5FA";
+            margin=12;
+
+            api_gw [
+                fillcolor="#1168BD", color="#0B4884", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>API Gateway / Партнёрский шлюз</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: Kong / Envoy, OpenAPI + mTLS]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Единый вход для клиентов и новых партнёров</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 3: Подключение новых бизнесов без правок DWH</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            iam_sec [
+                fillcolor="#1E40AF", color="#1E3A8A", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>IAM, RBAC, KMS и Аудит ИБ</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: Keycloak / Cloud KMS / SIEM]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Единый вход (SSO), права, шифрование, 152-ФЗ и ЦБ</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 4: Защита мед- и фин-данных</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+        }
+
+        // --- Домен Клиники ---
+        subgraph cluster_clinics {
+            label=<<FONT COLOR="#0F766E"><B>Домен «Клиники» (мед. контур — 152-ФЗ)</B></FONT>>;
+            style="rounded,filled";
+            fillcolor="#F0FDFA";
+            color="#0D9488";
+            penwidth=1.6;
+            margin=12;
+
+            clinic_ui [
+                fillcolor="#1168BD", color="#0B4884", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Веб-портал клиник</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: React / TypeScript]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Новое рабочее место врачей</FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            legacy_dwh [
+                fillcolor="#64748B", color="#475569", fontcolor="#FFFFFF",
+                style="dashed,rounded,filled",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Временный легаси-контур</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#E2E8F0">[Legacy: SQL Server 2008 + PowerBuilder]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#F1F5F9">Постепенный вывод (Strangler Fig)</FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            clinic_svc [
+                fillcolor="#1168BD", color="#0B4884", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Сервисы клиник (EHR и операции)</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: Java / Go]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Медкарты, приёмы, кадры, склад</FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            clinic_db [
+                shape=cylinder,
+                fillcolor="#1D4ED8", color="#1E3A8A", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>БД клиник + S3 снимков</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[PostgreSQL + Encrypted S3]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Медкарты, анализы, МРТ (строго внутри)</FONT></TD></TR>
+                </TABLE>>
+            ];
+        }
+
+        // --- Домен ИИ ---
+        subgraph cluster_ai {
+            label=<<FONT COLOR="#6D28D9"><B>Домен «ИИ-сервисы» (ML-контур)</B></FONT>>;
+            style="rounded,filled";
+            fillcolor="#F5F3FF";
+            color="#7C3AED";
+            penwidth=1.6;
+            margin=12;
+
+            ai_svc [
+                fillcolor="#1168BD", color="#0B4884", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>ИИ-сервисы диагностики</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: Python / FastAPI / GPU]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Анализ снимков и помощь врачу</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 2: Независимое развитие</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            ai_storage [
+                shape=cylinder,
+                fillcolor="#1D4ED8", color="#1E3A8A", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>ML-хранилище и модели</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[S3 / MLflow / Feature Store]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Обезличенные датасеты и модели</FONT></TD></TR>
+                </TABLE>>
+            ];
+        }
+
+        // --- Домен Финтех ---
+        subgraph cluster_fintech {
+            label=<<FONT COLOR="#1D4ED8"><B>Домен «Финтех / Банк» (контур ЦБ / PCI DSS)</B></FONT>>;
+            style="rounded,filled";
+            fillcolor="#EFF6FF";
+            color="#2563EB";
+            penwidth=1.6;
+            margin=12;
+
+            fintech_svc [
+                fillcolor="#1168BD", color="#0B4884", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Финтех-сервисы</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: Go / Java]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Счета, кредиты, платежи, биллинг</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 2: Независимое развитие</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            fintech_db [
+                shape=cylinder,
+                fillcolor="#1D4ED8", color="#1E3A8A", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>БД финтеха</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Managed PostgreSQL]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Собственное хранилище без DWH</FONT></TD></TR>
+                </TABLE>>
+            ];
+        }
+
+        // --- Событийная шина (замена ESB) ---
+        subgraph cluster_bus {
+            label=<<FONT COLOR="#B45309"><B>Событийная интеграция доменов (замена ESB Apache Camel)</B></FONT>>;
+            style="rounded,filled";
+            fillcolor="#FFFBEB";
+            color="#D97706";
+            penwidth=1.6;
+            margin=12;
+
+            kafka [
+                fillcolor="#0284C7", color="#0369A1", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Шина событий (Event Bus + Data Contracts)</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#E0F2FE">[Container: Apache Kafka + Schema Registry + Debezium CDC]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#F0F9FF">Асинхронный обмен бизнес-событиями между доменами без жёсткой связности</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарии 2 и 3: Слабая связность доменов и быстрый онбординг партнёров</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+        }
+
+        // --- Домен Аналитики и Портал самообслуживания ---
+        subgraph cluster_analytics {
+            label=<<FONT COLOR="#C2410C"><B>Домен «Аналитика и Витрина данных» (Data Mesh / Self-Service BI)</B></FONT>>;
+            style="rounded,filled";
+            fillcolor="#FFF7ED";
+            color="#EA580C";
+            penwidth=1.8;
+            margin=14;
+
+            etl_filter [
+                fillcolor="#1168BD", color="#0B4884", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Пайплайны данных и фильтр ИБ</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[Container: Apache Airflow / dbt / Spark]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Очистка и сборка витрин; НЕ пропускает</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#FCA5A5"><B>медкарты, истории болезни и анализы</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            data_marts [
+                shape=cylinder,
+                fillcolor="#1D4ED8", color="#1E3A8A", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Аналитические витрины</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#BFDBFE">[ClickHouse + Data Lake S3]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#E2E8F0">Отчёты строятся за секунды, не часы</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 1: Быстрая отчётность</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+
+            self_service_bi [
+                fillcolor="#0F766E", color="#115E59", fontcolor="#FFFFFF",
+                label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="1">
+                    <TR><TD><B>Портал самообслуживания (Self-Service BI)</B></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#CCFBF1">[Container: Apache Superset / DataLens + Data Catalog]</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="9" COLOR="#F0FDFA">Конструктор отчётов по любым срезам с RBAC</FONT></TD></TR>
+                    <TR><TD><FONT POINT-SIZE="8" COLOR="#FDE68A"><B>★ Сценарий 1: Витрина данных без IT-очереди</B></FONT></TD></TR>
+                </TABLE>>
+            ];
+        }
+    }
+
+    // Выравнивание уровней (чтобы пользователи всегда были сверху)
+    { rank=same; u_doctors; u_clients; ext_partners; u_business; }
+    { rank=same; api_gw; iam_sec; }
+    { rank=same; etl_filter; data_marts; self_service_bi; }
+
+    // Фиксируем порядок в аналитическом блоке слева направо: Пайплайны -> Витрины <- Портал
+    etl_filter -> data_marts [label="Проверенные витрины\n(БЕЗ медкарт)", color="#EA580C", penwidth=1.6, weight=10];
+    data_marts -> self_service_bi [dir=back, label="OLAP-запросы\n(секунды)", color="#0F766E", penwidth=1.6, weight=10];
+
+    // Невидимые направляющие для ровной вертикальной иерархии
+    u_clients -> api_gw [style=invis, weight=5];
+    u_business -> iam_sec [style=invis, weight=3];
+    api_gw -> fintech_svc [style=invis, weight=2];
+    clinic_db -> kafka [style=invis, weight=4];
+    fintech_db -> kafka [style=invis, weight=4];
+    ai_storage -> kafka [style=invis, weight=4];
+    kafka -> etl_filter [style=invis, weight=5];
+
+    // ==================== 3. СВЯЗИ (ПОТОКИ) ====================
+    // Пользователи -> Система
+    u_doctors -> clinic_ui [label="HTTPS / SSO"];
+    u_doctors -> legacy_dwh [label="Временная работа\nсо старыми модулями", style=dashed, color="#64748B"];
+    u_clients -> api_gw [label="HTTPS / REST"];
+    ext_partners -> api_gw [label="OpenAPI / mTLS\n(фарма, электроника)", color="#B45309", penwidth=1.6];
+    u_business -> self_service_bi [label="HTTPS / SSO + RBAC\n(конструктор отчётов)", color="#0F766E", penwidth=1.7];
+
+    // Шлюз и безопасность -> Домены
+    api_gw -> clinic_svc [label="REST / gRPC"];
+    api_gw -> fintech_svc [label="REST / gRPC"];
+    api_gw -> kafka [label="События партнёров", color="#B45309"];
+    iam_sec -> api_gw [label="Токены / SSO", style=dotted, color="#1E40AF"];
+    iam_sec -> self_service_bi [label="Права доступа\n(RBAC)", style=dotted, color="#1E40AF"];
+
+    // Внутри доменов
+    clinic_ui -> clinic_svc [label="REST API"];
+    clinic_svc -> clinic_db [label="SQL / S3 API\n(медкарты, снимки)"];
+    fintech_svc -> fintech_db [label="SQL"];
+    ai_svc -> ai_storage [label="S3 / API"];
+
+    // Прямой защищённый обмен между Клиниками и ИИ (минуя витрину!)
+    clinic_svc -> ai_svc [label="Обезличенные снимки\n(mTLS / gRPC)", dir=both, color="#7C3AED", penwidth=1.5];
+
+    // События доменов -> Kafka (без медкарт!)
+    clinic_svc -> kafka [label="Визиты, склад, кадры\n(БЕЗ медкарт!)", color="#0D9488"];
+    legacy_dwh -> kafka [label="CDC (Debezium)\nбизнес-данные", style=dashed, color="#64748B"];
+    fintech_svc -> kafka [label="Счета, платежи,\nкредиты", dir=both, color="#2563EB"];
+    ai_svc -> kafka [label="Метрики ИИ\n(БЕЗ медданных)", color="#7C3AED"];
+
+    // Kafka -> Аналитика -> Портал
+    kafka -> etl_filter [label="Бизнес-события\n(Data Contracts)", color="#EA580C", penwidth=1.6];
+}
