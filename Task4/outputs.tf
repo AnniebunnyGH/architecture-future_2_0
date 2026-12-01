@@ -1,44 +1,44 @@
-output "vpc_network_id" {
+output "vpc_id" {
   description = "ID созданной облачной сети (VPC)"
-  value       = yandex_vpc_network.main.id
+  value       = aws_vpc.main.id
+}
+
+output "public_subnet_id" {
+  description = "ID публичной подсети (для NAT-шлюза)"
+  value       = aws_subnet.public_subnet.id
 }
 
 output "private_subnet_id" {
-  description = "ID приватной подсети"
-  value       = yandex_vpc_subnet.private_subnet.id
+  description = "ID приватной подсети (для ВМ)"
+  value       = aws_subnet.private_subnet.id
 }
 
 output "nat_gateway_id" {
-  description = "ID NAT-шлюза для исходящего доступа в интернет"
-  value       = yandex_vpc_gateway.nat_gateway.id
+  description = "ID NAT-шлюза"
+  value       = aws_nat_gateway.nat.id
+}
+
+output "nat_public_ip" {
+  description = "Внешний Elastic IP, через который ВМ выходит в интернет"
+  value       = aws_eip.nat_eip.public_ip
 }
 
 output "security_group_id" {
-  description = "ID группы безопасности (firewall)"
-  value       = yandex_vpc_security_group.vm_sg.id
-}
-
-output "boot_disk_id" {
-  description = "ID системного SSD-диска"
-  value       = yandex_compute_disk.boot_disk.id
-}
-
-output "data_disk_id" {
-  description = "ID дополнительного диска данных"
-  value       = yandex_compute_disk.data_disk.id
+  description = "ID группы безопасности (Firewall)"
+  value       = aws_security_group.vm_sg.id
 }
 
 output "vm_id" {
-  description = "ID виртуальной машины"
-  value       = yandex_compute_instance.app_vm.id
-}
-
-output "vm_name" {
-  description = "Имя виртуальной машины"
-  value       = yandex_compute_instance.app_vm.name
+  description = "ID созданной виртуальной машины (EC2)"
+  value       = aws_instance.app_vm.id
 }
 
 output "vm_private_ip" {
-  description = "Внутренний (приватный) IP-адрес ВМ в подсети"
-  value       = yandex_compute_instance.app_vm.network_interface[0].ip_address
+  description = "Внутренний (приватный) IP-адрес виртуальной машины"
+  value       = aws_instance.app_vm.private_ip
+}
+
+output "data_disk_id" {
+  description = "ID отдельного диска данных (EBS)"
+  value       = aws_ebs_volume.data_disk.id
 }

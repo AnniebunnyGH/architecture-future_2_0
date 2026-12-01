@@ -1,17 +1,13 @@
-variable "cloud_id" {
-  description = "ID облака в Yandex Cloud (задаётся вручную после получения аккаунта)"
+variable "aws_region" {
+  description = "Облачный регион AWS"
   type        = string
+  default     = "eu-central-1"
 }
 
-variable "folder_id" {
-  description = "ID каталога (Folder) в Yandex Cloud"
+variable "availability_zone" {
+  description = "Зона доступности для подсетей, ВМ и диска"
   type        = string
-}
-
-variable "zone" {
-  description = "Зона доступности Yandex Cloud"
-  type        = string
-  default     = "ru-central1-a"
+  default     = "eu-central-1a"
 }
 
 variable "project_prefix" {
@@ -20,79 +16,62 @@ variable "project_prefix" {
   default     = "future20-mvp"
 }
 
-# --- Сеть и NAT ---
-variable "subnet_cidr" {
-  description = "Адресное пространство приватной подсети (CIDR)"
-  type        = string
-  default     = "10.10.0.0/24"
+# --- Режим локального тестирования (LocalStack) ---
+variable "use_localstack" {
+  description = "Запускать против локального эмулятора LocalStack (true) или реального AWS (false)"
+  type        = bool
+  default     = true
 }
 
-variable "admin_cidr" {
-  description = "Доверенная подсеть, из которой разрешён SSH-доступ к ВМ"
+variable "localstack_endpoint" {
+  description = "Адрес локального API-эндпоинта LocalStack"
   type        = string
-  default     = "10.10.0.0/24"
+  default     = "http://localhost:4566"
+}
+
+# --- Сеть и NAT ---
+variable "vpc_cidr" {
+  description = "Адресное пространство изолированной сети VPC (CIDR)"
+  type        = string
+  default     = "10.10.0.0/16"
+}
+
+variable "public_subnet_cidr" {
+  description = "CIDR публичной подсети (только для NAT-шлюза)"
+  type        = string
+  default     = "10.10.1.0/24"
+}
+
+variable "private_subnet_cidr" {
+  description = "CIDR приватной подсети (для виртуальной машины без белого IP)"
+  type        = string
+  default     = "10.10.10.0/24"
 }
 
 variable "enable_public_ip" {
-  description = "Выдавать ли прямой публичный IP ВМ (false = безопасный выход только через NAT-шлюз)"
+  description = "Выдавать ли прямой публичный IP ВМ (false = безопасный выход только через NAT)"
   type        = bool
   default     = false
 }
 
 # --- Виртуальная машина ---
-variable "vm_platform_id" {
-  description = "Платформа ВМ в Yandex Cloud (Intel Ice Lake)"
+variable "vm_instance_type" {
+  description = "Тип ВМ (t3.small = 2 vCPU / 2 ГБ RAM — минимальный учебный стенд)"
   type        = string
-  default     = "standard-v3"
+  default     = "t3.small"
 }
 
-variable "vm_cores" {
-  description = "Количество виртуальных ядер процессора (vCPU)"
-  type        = number
-  default     = 2
-}
-
-variable "vm_memory_gb" {
-  description = "Объём оперативной памяти (ГБ)"
-  type        = number
-  default     = 2
-}
-
-variable "vm_core_fraction" {
-  description = "Гарантированная доля vCPU (20% — экономно для учебного/dev стенда)"
-  type        = number
-  default     = 20
-}
-
-variable "vm_preemptible" {
-  description = "Прерываемая ВМ (true экономит до 70% для dev/тестовых стендов)"
-  type        = bool
-  default     = true
-}
-
-variable "vm_image_family" {
-  description = "Семейство ОС для загрузочного диска"
+variable "vm_ami_id" {
+  description = "ID образа ОС Ubuntu Linux (для LocalStack/AWS)"
   type        = string
-  default     = "ubuntu-2204-lts"
-}
-
-variable "vm_user" {
-  description = "Имя пользователя на ВМ для SSH"
-  type        = string
-  default     = "ubuntu"
-}
-
-variable "ssh_public_key" {
-  description = "Публичный SSH-ключ (опционально, передаётся вручную при необходимости)"
-  type        = string
-  default     = ""
+  default     = "ami-785db401"
 }
 
 # --- Диски ---
 variable "boot_disk_type" {
-  description = "Тип системного загрузочного диска (network-ssd для быстрой работы ОС)"
+  description = "Тип системного SSD-диска (gp3)"
   type        = string
-  default     = "network-ssd"
+  default     = "gp3"
 }
 
 variable "boot_disk_size_gb" {
@@ -102,9 +81,9 @@ variable "boot_disk_size_gb" {
 }
 
 variable "data_disk_type" {
-  description = "Тип дополнительного диска данных (network-hdd — недорогое хранение)"
+  description = "Тип дополнительного диска данных (gp3)"
   type        = string
-  default     = "network-hdd"
+  default     = "gp3"
 }
 
 variable "data_disk_size_gb" {
